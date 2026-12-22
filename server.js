@@ -12,6 +12,7 @@ const FILES = {
   '/': ['index.html', 'text/html; charset=utf-8'],
   '/index.html': ['index.html', 'text/html; charset=utf-8'],
   '/net.js': ['net.js', 'text/javascript; charset=utf-8'],
+  '/show.js': ['show.js', 'text/javascript; charset=utf-8'],
   '/three.min.js': ['three.min.js', 'text/javascript; charset=utf-8'],
 };
 

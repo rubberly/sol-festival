@@ -6,6 +6,7 @@ Open-world 3D festival racing in the browser, with live multiplayer rooms for up
 
 - `docs/index.html`: the game (three.js r128, bundled)
 - `docs/net.js`: room connection, clock sync and reconnects
+- `docs/show.js`: the TV broadcast, with the pre-race film (drivers walk out, put on helmets and climb in) and two commentators who use the browser's built-in voices
 - `server.js`: serves the game and relays positions over a WebSocket at `/ws`. Rooms are held in memory and nothing is stored.
 
 Run it locally: `npm install`, `npm start`, then open http://localhost:3000. Tests: `npm test`.
