@@ -113,7 +113,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 @media (max-width:640px){#map{width:104px;height:104px}#tools{top:calc(max(12px,env(safe-area-inset-top)) + 116px)}#skill b{font-size:20px}}
 </style>
 <div id="hud">
-  <div id="skill" class="pn"><span>Skill points <em id="roomTag" style="font-style:normal;color:#7dffd9"></em></span><b id="sp">0</b></div>
+  <div id="skill" class="pn"><span>Skill points <em id="roomTag" style="display:block;font-style:normal;color:#7dffd9"></em></span><b id="sp">0</b></div>
   <div id="race" class="pn"><div>Position<b id="rpos">1/4</b></div><div>Lap<b id="rlap">1/2</b></div><div>Time<b id="rtime">0:00.00</b></div><div class="spd">km/h<b id="rspd">0</b></div></div>
   <div id="turn" class="pn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21v-9a6 6 0 0 1 6-6h4V2l7 6.5-7 6.5v-4h-4a1 1 0 0 0-1 1v9z"/></svg><div><b id="tname">Right</b><span id="tdist">100 m</span></div></div>
   <canvas id="map"></canvas>
@@ -983,7 +983,7 @@ async function joinRoom(){if(joining||R)return;const name=cleanName($('mpName').
  try{R=await SolNet.join(code.toLowerCase(),presence())}catch(e){R=null;st.textContent=e&&e.code==='room_full'?'That room is full (8 players). Try another code.':'Could not reach the game server. Check your connection and try again.';return}finally{clearTimeout(slow);joining=false}
  roomCode=code;setUrl(code);
  R.onPeers(ch=>onRoomPeers(ch),()=>{toast('Lost the connection to the room');leaveRoom(true)});
- sendPres();$('roomTag').textContent='· Room '+code;updGoLbl();if($('mpCode'))openFriends();else toast('Joined room '+code)}
+ sendPres();$('roomTag').textContent='Room '+code;updGoLbl();if($('mpCode'))openFriends();else toast('Joined room '+code)}
 async function leaveRoom(silent){try{await R?.leave()}catch(e){}R=null;peerList=[];myPeer=null;myGo=null;setUrl('');for(const r of remotes.values())dropRemote(r);remotes.clear();$('roomTag').textContent='';updGoLbl();if(silent!==true)openFriends()}
 function dropRemote(r){scene.remove(r.c.g);scene.remove(r.tag);r.tag.material.map.dispose();r.tag.material.dispose()}
 function onRoomPeers(ch){peerList=ch.peers;const me=peerList.find(q=>q.sameTab);if(me)myPeer=me.peer;
