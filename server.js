@@ -2,19 +2,15 @@
 // Rooms live in memory only. Nothing about players is stored.
 import http from 'node:http';
 import { readFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import { extname, join } from 'node:path';
 import { randomBytes } from 'node:crypto';
 import { WebSocketServer } from 'ws';
 
 const PORT = process.env.PORT || 3000;
 const ROOM_MAX = 8, CONN_MAX = 400, MSG_PER_SEC = 40;
-const pub = new URL('./docs/', import.meta.url);
-const FILES = {
-  '/': ['index.html', 'text/html; charset=utf-8'],
-  '/index.html': ['index.html', 'text/html; charset=utf-8'],
-  '/net.js': ['net.js', 'text/javascript; charset=utf-8'],
-  '/show.js': ['show.js', 'text/javascript; charset=utf-8'],
-  '/three.min.js': ['three.min.js', 'text/javascript; charset=utf-8'],
-};
+const PUB = fileURLToPath(new URL('./docs/', import.meta.url));
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json', '.jpg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.mp3': 'audio/mpeg', '.bin': 'application/octet-stream', '.txt': 'text/plain; charset=utf-8' };
 
 const server = http.createServer(async (req, res) => {
   const path = req.url.split('?')[0];
@@ -22,16 +18,17 @@ const server = http.createServer(async (req, res) => {
     res.writeHead(200, { 'content-type': 'application/json', 'access-control-allow-origin': '*' });
     return res.end(JSON.stringify({ ok: true, rooms: rooms.size, players: wss.clients.size }));
   }
-  const f = FILES[path];
-  if (!f || (req.method !== 'GET' && req.method !== 'HEAD')) { res.writeHead(404); return res.end('Not found'); }
+  const clean = path === '/' ? '/index.html' : path, type = TYPES[extname(clean)];
+  // only plain names inside docs/ are served: no dots at the start of a part, so no way out of the folder
+  if (!type || !/^(\/[a-z0-9_-][a-z0-9_.-]*)+$/i.test(clean) || (req.method !== 'GET' && req.method !== 'HEAD')) { res.writeHead(404); return res.end('Not found'); }
   try {
-    const body = await readFile(new URL(f[0], pub));
+    const body = await readFile(join(PUB, clean));
     res.writeHead(200, {
-      'content-type': f[1], 'x-content-type-options': 'nosniff',
-      'cache-control': f[0] === 'three.min.js' ? 'public, max-age=604800' : 'no-cache',
+      'content-type': type, 'content-length': body.length, 'x-content-type-options': 'nosniff',
+      'cache-control': /\.(html|js|json)$/.test(clean) && clean !== '/three.min.js' ? 'no-cache' : 'public, max-age=86400',
     });
     res.end(req.method === 'HEAD' ? undefined : body);
-  } catch { res.writeHead(500); res.end('Error'); }
+  } catch { res.writeHead(404); res.end('Not found'); }
 });
 
 const rooms = new Map(); // code -> Map(id -> ws)

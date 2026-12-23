@@ -12,7 +12,7 @@ const client = (room, p = {}) => new Promise((res, rej) => {
 });
 try {
   await new Promise(r => srv.stdout.once('data', r));
-  for (const [p, st] of [['/', 200], ['/net.js', 200], ['/show.js', 200], ['/three.min.js', 200], ['/health', 200], ['/server.js', 404], ['/../server.js', 404]])
+  for (const [p, st] of [['/', 200], ['/net.js', 200], ['/show.js', 200], ['/three.min.js', 200], ['/people/people.bin', 200], ['/vo/lines.json', 200], ['/people/..%2f..%2fserver.js', 404], ['/people', 404], ['/.nojekyll', 404], ['/health', 200], ['/server.js', 404], ['/../server.js', 404]])
     assert.equal((await fetch(`http://localhost:${PORT}${p}`)).status, st, p);
   const a = await client('abcd', { n: 'A' }), b = await client('ABCD', { n: 'B' }), x = await client('zzzz');
   assert.deepEqual(b.log[0].peers, [{ id: a.id, p: { n: 'A' } }]);

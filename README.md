@@ -6,7 +6,10 @@ Open-world 3D festival racing in the browser, with live multiplayer rooms for up
 
 - `docs/index.html`: the game (three.js r128, bundled)
 - `docs/net.js`: room connection, clock sync and reconnects
-- `docs/show.js`: the TV broadcast, with the pre-race film (drivers walk out, put on helmets and climb in) and two commentators who use the browser's built-in voices
+- `docs/show.js`: the TV broadcast, with the pre-race film and the two commentators
+- `docs/people.js`, `docs/people/`: realistic drivers and spectators, adapted from Microsoft Rocketbox (MIT)
+- `docs/vo/`: recorded commentary, made with the Kokoro speech model (Apache 2.0) from the script in `tools/lines.mjs`
+- `docs/credits.txt`: third-party licences
 - `server.js`: serves the game and relays positions over a WebSocket at `/ws`. Rooms are held in memory and nothing is stored.
 
 Run it locally: `npm install`, `npm start`, then open http://localhost:3000. Tests: `npm test`.
